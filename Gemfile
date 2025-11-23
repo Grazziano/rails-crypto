@@ -66,3 +66,5 @@ group :test do
 end
 
 gem 'dotenv-rails'
+
+gem 'devise', '~> 4.9', '>= 4.9.4'
