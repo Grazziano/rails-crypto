@@ -24,4 +24,8 @@ class HomeController < ApplicationController
 
     @my_coins = ["BTC", "XRP", "ADA", "XLM", "STEEM"]
   end
+
+  def lookup
+    @symbol = params[:sym]
+  end
 end
