@@ -8,6 +8,38 @@
 <% end %>
 
 <br>
-<br>
+<% if @symbol.present? %>
+  <% found = false %>
+  <% Array(@lookup_coin).each do |coin| %>
+    <% next unless coin.is_a?(Hash) %>
+    <% if @symbol == coin['symbol'] %>
+      <% found = true %>
+      <h4><%= coin['name'] %> (<%= coin['symbol'] %>)</h4>
 
-<%= @symbol %>
+      <% price = coin.dig('quote', 'USD', 'price') || coin['price_usd'] %>
+      <p><strong>Price (USD):</strong>
+        <%= price.present? ? number_to_currency(price, unit: "$", precision: 6) : 'N/A' %>
+      </p>
+
+      <% market_cap = coin.dig('quote', 'USD', 'market_cap') %>
+      <p><strong>Market Cap:</strong>
+        <%= market_cap.present? ? number_to_currency(market_cap, unit: "$", precision: 0) : 'N/A' %>
+      </p>
+
+      <% pct_24h = coin.dig('quote', 'USD', 'percent_change_24h') %>
+      <p><strong>24h Change:</strong>
+        <%= pct_24h.present? ? "#{sprintf('%.2f', pct_24h)}%" : 'N/A' %>
+      </p>
+
+      <p><strong>Rank:</strong> <%= coin['cmc_rank'] || coin['rank'] || 'N/A' %></p>
+      <p><strong>Circulating Supply:</strong> <%= coin['circulating_supply'] || 'N/A' %></p>
+      <p><strong>Last Updated:</strong> <%= coin['last_updated'] || 'N/A' %></p>
+
+      <hr>
+    <% end %>
+  <% end %>
+
+  <% unless found %>
+    <p>Moeda '<%= @symbol %>' não encontrada.</p>
+  <% end %>
+<% end %>
