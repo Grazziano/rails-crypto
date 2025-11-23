@@ -3,10 +3,30 @@
 
 <br><br>
 
-<% for x in @coins['data'] %>
-  <% for coin in @my_coins %>
-    <% if coin == x['symbol'] %>
-      <%= x['name'] %>: <%= x['quote']['USD']['price'] %> <br>
-    <% end %>
-  <% end %>
+<% Array(@coins && @coins['data']).each do |x| %>
+  <% next unless x.is_a?(Hash) && @my_coins.include?(x['symbol']) %>
+
+  <div class="coin">
+    <h3><%= x['name'] %> (<%= x['symbol'] %>)</h3>
+
+    <% price = x.dig('quote', 'USD', 'price') || x['price_usd'] %>
+    <p><strong>Price (USD):</strong>
+      <%= price.present? ? number_to_currency(price, unit: "$", precision: 6) : 'N/A' %>
+    </p>
+
+    <% market_cap = x.dig('quote', 'USD', 'market_cap') %>
+    <p><strong>Market Cap:</strong>
+      <%= market_cap.present? ? number_to_currency(market_cap, unit: "$", precision: 0) : 'N/A' %>
+    </p>
+
+    <% pct_24h = x.dig('quote', 'USD', 'percent_change_24h') %>
+    <p><strong>24h Change:</strong>
+      <%= pct_24h.present? ? "#{sprintf('%.2f', pct_24h)}%" : 'N/A' %>
+    </p>
+
+    <p><strong>Rank:</strong> <%= x['cmc_rank'] || x['rank'] || 'N/A' %></p>
+    <p><strong>Circulating supply:</strong> <%= x['circulating_supply'] || 'N/A' %></p>
+    <p><strong>Last updated:</strong> <%= x['last_updated'] || 'N/A' %></p>
+  </div>
+  <hr>
 <% end %>
