@@ -1,8 +1,42 @@
-<% flash.each do |name, msg| %>
-  <div class="alert alert-warning alert-dismissible">
-    <button type="button" class="btn btn-warning" data-dismiss="alert">
-      <i class="fa-regular fa-circle-xmark"></i>
-    </button>
-    <%= content_tag(:div, msg) %>
-  </div>
-<% end %>
+<div id="flash_messages" aria-live="polite" aria-atomic="true">
+  <% flash.each do |type, message| %>
+    <% next if message.blank? %>
+    <% bs_level = case type.to_sym
+                  when :notice then 'success'
+                  when :alert then 'danger'
+                  when :error then 'danger'
+                  when :warning then 'warning'
+                  when :info then 'info'
+                  else 'info'
+                  end %>
+
+    <div class="alert alert-<%= bs_level %> alert-dismissible fade show" role="alert" data-autodismiss="<%= bs_level == 'success' %>">
+      <%= sanitize(message) %>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  <% end %>
+</div>
+
+<script>
+    (function () {
+        function setupAutoDismiss() {
+            if (typeof bootstrap === 'undefined') return;
+            document.querySelectorAll('#flash_messages .alert[data-autodismiss="true"]').forEach(function (el) {
+                setTimeout(function () {
+                    try {
+                        var bsAlert = bootstrap.Alert.getOrCreateInstance(el);
+                        bsAlert.close();
+                    } catch (e) {
+                    }
+                }, 5000);
+            });
+        }
+
+        if (document.documentElement) {
+            document.addEventListener('turbo:load', setupAutoDismiss);
+            document.addEventListener('DOMContentLoaded', setupAutoDismiss);
+            // In case Turbo isn't present, also run immediately
+            setupAutoDismiss();
+        }
+    })();
+</script>
