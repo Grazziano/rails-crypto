@@ -4,15 +4,45 @@
 
 <h1>Cryptos</h1>
 
-<div id="cryptos">
-  <% @cryptos.each do |crypto| %>
-    <% if crypto.user_id == current_user.id %>
-      <%= render crypto %>
-      <p>
-        <%= link_to "Show this crypto", crypto %>
-      </p>
-    <% end %>
-  <% end %>
+<div class="mb-3 d-flex justify-content-between align-items-center">
+  <h2 class="h5 mb-0">Your Cryptos</h2>
+  <%= link_to "New crypto", new_crypto_path, class: "btn btn-sm btn-primary" %>
 </div>
 
-<%= link_to "New crypto", new_crypto_path %>
+<div class="table-responsive">
+  <table class="table table-striped table-hover">
+    <thead>
+    <tr>
+      <th>Symbol</th>
+      <th class="text-end">Cost per</th>
+      <th class="text-end">Amount owned</th>
+      <th class="text-end">Total cost</th>
+      <th class="text-center">Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <% user_cryptos = Array(@cryptos).select { |c| current_user && c.user_id == current_user.id } %>
+    <% if user_cryptos.empty? %>
+      <tr>
+        <td colspan="5">You have no cryptos yet. <%= link_to 'Add one', new_crypto_path %></td>
+      </tr>
+    <% else %>
+      <% user_cryptos.each do |crypto| %>
+        <tr id="<%= dom_id crypto %>">
+          <td><%= crypto.symbol %></td>
+          <td class="text-end"><%= number_to_currency(crypto.cost_per || 0, unit: "$", precision: 6) %></td>
+          <td class="text-end"><%= number_with_precision(crypto.amount_owned || 0, precision: 6) %></td>
+          <td class="text-end"><%= number_to_currency((crypto.cost_per || 0) * (crypto.amount_owned || 0), unit: "$", precision: 2) %></td>
+          <td class="text-center">
+            <div class="btn-group" role="group" aria-label="actions">
+              <%= link_to 'Show', crypto_path(crypto), class: 'btn btn-sm btn-outline-primary' %>
+              <%= link_to 'Edit', edit_crypto_path(crypto), class: 'btn btn-sm btn-outline-secondary' %>
+              <%= link_to 'Delete', crypto_path(crypto), method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-sm btn-outline-danger' %>
+            </div>
+          </td>
+        </tr>
+      <% end %>
+    <% end %>
+    </tbody>
+  </table>
+</div>
