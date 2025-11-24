@@ -16,6 +16,7 @@
       <th>Name</th>
       <th>Symbol</th>
       <th class="text-end">Price (USD)</th>
+      <th class="text-end">Profit/Lost</th>
       <th class="text-end">Rank</th>
       <th class="text-end">Cost per</th>
       <th class="text-end">Amount owned</th>
@@ -27,7 +28,7 @@
     <% user_cryptos = Array(@cryptos).select { |c| current_user && c.user_id == current_user.id } %>
     <% if user_cryptos.empty? %>
       <tr>
-        <td colspan="8">You have no cryptos yet. <%= link_to 'Add one', new_crypto_path %></td>
+        <td colspan="9">You have no cryptos yet. <%= link_to 'Add one', new_crypto_path %></td>
       </tr>
     <% else %>
       <% user_cryptos.each do |crypto| %>
@@ -50,6 +51,20 @@
           <td class="align-middle"><%= symbol %></td>
 
           <td class="text-end align-middle"><%= price.present? ? number_to_currency(price.to_f, unit: "$", precision: 6) : '—' %></td>
+
+          <% if price.present? %>
+            <% pl_amount = (price.to_f - crypto.cost_per.to_f) * crypto.amount_owned.to_f %>
+            <% pl_pct = crypto.cost_per.to_f > 0 ? ((price.to_f / crypto.cost_per.to_f - 1) * 100) : nil %>
+            <% pl_class = pl_amount > 0 ? 'text-success' : (pl_amount < 0 ? 'text-danger' : '') %>
+            <td class="text-end align-middle <%= pl_class %>">
+              <%= number_to_currency(pl_amount, unit: "$", precision: 2) %>
+              <% if pl_pct %>
+                <br><small class="text-muted"><%= sprintf('%.2f', pl_pct) %>%</small>
+              <% end %>
+            </td>
+          <% else %>
+            <td class="text-end align-middle">—</td>
+          <% end %>
 
           <td class="text-end align-middle"><%= rank || '—' %></td>
 
