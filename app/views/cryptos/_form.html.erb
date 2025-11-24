@@ -1,36 +1,34 @@
-<%= form_with(model: crypto) do |form| %>
+<%= form_with(model: crypto, local: true) do |form| %>
   <% if crypto.errors.any? %>
-    <div style="color: red">
-      <h2><%= pluralize(crypto.errors.count, "error") %> prohibited this crypto from being saved:</h2>
-
-      <ul>
-        <% crypto.errors.each do |error| %>
-          <li><%= error.full_message %></li>
+    <div class="alert alert-danger">
+      <h5 class="alert-heading"><%= pluralize(crypto.errors.count, "error") %> prohibited this crypto from being
+        saved:</h5>
+      <ul class="mb-0">
+        <% crypto.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
         <% end %>
       </ul>
     </div>
   <% end %>
 
-  <div>
-    <%= form.label :symbol, style: "display: block" %>
-    <%= form.text_field :symbol %>
+  <div class="mb-3">
+    <%= form.label :symbol, class: 'form-label' %>
+    <%= form.text_field :symbol, class: 'form-control', placeholder: 'e.g. BTC', autofocus: true %>
   </div>
 
-  <div>
-    <%= form.number_field :user_id, value: current_user.id, type: "hidden" %>
+  <%= form.hidden_field :user_id, value: (current_user && current_user.id) %>
+
+  <div class="mb-3">
+    <%= form.label :cost_per, class: 'form-label' %>
+    <%= form.number_field :cost_per, step: '0.00000001', class: 'form-control', placeholder: 'Cost per unit (USD) e.g. 30000.00' %>
   </div>
 
-  <div>
-    <%= form.label :cost_per, style: "display: block" %>
-    <%= form.text_field :cost_per %>
+  <div class="mb-3">
+    <%= form.label :amount_owned, class: 'form-label' %>
+    <%= form.number_field :amount_owned, step: '0.000001', class: 'form-control', placeholder: 'Amount you own e.g. 0.125' %>
   </div>
 
-  <div>
-    <%= form.label :amount_owned, style: "display: block" %>
-    <%= form.text_field :amount_owned %>
-  </div>
-
-  <div>
-    <%= form.submit %>
+  <div class="d-grid">
+    <%= form.submit (crypto.persisted? ? 'Update Crypto' : 'Create Crypto'), class: 'btn btn-primary btn-lg' %>
   </div>
 <% end %>
