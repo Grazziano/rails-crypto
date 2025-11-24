@@ -1,10 +1,83 @@
-<p style="color: green"><%= notice %></p>
+<%= render 'home/flash' %>
 
-<%= render @crypto %>
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <% symbol = @crypto.symbol.to_s.upcase %>
+          <% coin = Array(@lookup_crypto).find { |x| x.is_a?(Hash) && x['symbol'].to_s.upcase == symbol } %>
 
-<div>
-  <%= link_to "Edit this crypto", edit_crypto_path(@crypto) %> |
-  <%= link_to "Back to cryptos", cryptos_path %>
+          <h2 class="card-title mb-2">
+            <% if coin && coin['name'].present? %>
+              <%= coin['name'] %> <small class="text-muted">(<%= symbol %>)</small>
+            <% else %>
+              <%= symbol %>
+            <% end %>
+          </h2>
 
-  <%= button_to "Destroy this crypto", @crypto, method: :delete %>
+          <div class="row mb-3">
+            <div class="col-6">
+              <p class="mb-1"><strong>Cost per:</strong></p>
+              <p class="mb-0"><%= number_to_currency(@crypto.cost_per || 0, unit: "$", precision: 6) %></p>
+            </div>
+            <div class="col-6">
+              <p class="mb-1"><strong>Amount owned:</strong></p>
+              <p class="mb-0"><%= number_with_precision(@crypto.amount_owned || 0, precision: 6) %></p>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-6">
+              <p class="mb-1"><strong>Total cost:</strong></p>
+              <p class="mb-0"><%= number_to_currency((@crypto.cost_per || 0) * (@crypto.amount_owned || 0), unit: "$", precision: 2) %></p>
+            </div>
+            <div class="col-6">
+              <p class="mb-1"><strong>Last updated:</strong></p>
+              <p class="mb-0"><%= @crypto.updated_at ? l(@crypto.updated_at, format: :short) : 'N/A' %></p>
+            </div>
+          </div>
+
+          <hr>
+
+          <h5 class="mb-2">Market data</h5>
+          <% if coin %>
+            <% price = coin.dig('quote', 'USD', 'price') || coin['price_usd'] %>
+            <% market_cap = coin.dig('quote', 'USD', 'market_cap') %>
+            <% pct_24h = coin.dig('quote', 'USD', 'percent_change_24h') %>
+            <div class="row mb-2">
+              <div class="col-6">
+                <p class="mb-1"><strong>Price (USD):</strong></p>
+                <p class="mb-0"><%= price.present? ? number_to_currency(price.to_f, unit: "$", precision: 6) : '—' %></p>
+              </div>
+              <div class="col-6">
+                <p class="mb-1"><strong>Market Cap:</strong></p>
+                <p class="mb-0"><%= market_cap.present? ? number_to_currency(market_cap.to_f, unit: "$", precision: 0) : '—' %></p>
+              </div>
+            </div>
+            <div class="row mb-2">
+              <div class="col-6">
+                <p class="mb-1"><strong>24h Change:</strong></p>
+                <p class="mb-0"><%= pct_24h.present? ? "#{sprintf('%.2f', pct_24h)}%" : '—' %></p>
+              </div>
+              <div class="col-6">
+                <p class="mb-1"><strong>Rank:</strong></p>
+                <p class="mb-0"><%= coin['cmc_rank'] || coin['rank'] || '—' %></p>
+              </div>
+            </div>
+          <% else %>
+            <p class="text-muted">No market data available for <strong><%= symbol %></strong>.</p>
+          <% end %>
+        </div>
+
+        <div class="card-footer bg-white">
+          <div class="d-flex gap-2">
+            <%= link_to 'Edit', edit_crypto_path(@crypto), class: 'btn btn-outline-secondary' %>
+            <%= link_to 'Back to list', cryptos_path, class: 'btn btn-outline-primary' %>
+            <%= button_to 'Destroy', @crypto, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-danger' %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>

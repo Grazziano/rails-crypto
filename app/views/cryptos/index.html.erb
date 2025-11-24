@@ -39,8 +39,8 @@
         <tr id="<%= dom_id crypto %>">
           <td class="align-middle">
             <% if coin %>
-              <div class="fw-bold"><%= coin['name'] %></div>
-              <div class="text-muted"><%= symbol %></div>
+              <div class="fw-bold"><%= link_to coin['name'], crypto_path(crypto) %></div>
+              <!--<div class="text-muted"><%#= symbol %></div>-->
             <% else %>
               <div class="fw-bold"><%= symbol %></div>
               <div class="text-muted">(no market data)</div>
@@ -61,8 +61,8 @@
 
           <td class="text-center">
             <div class="btn-group" role="group" aria-label="actions">
-              <%= link_to 'Show', crypto_path(crypto), class: 'btn btn-sm btn-outline-primary' %>
-              <%= link_to 'Edit', edit_crypto_path(crypto), class: 'btn btn-sm btn-outline-secondary' %>
+              <%#= link_to 'Show', crypto_path(crypto), class: 'btn btn-sm btn-outline-primary' %>
+              <%#= link_to 'Edit', edit_crypto_path(crypto), class: 'btn btn-sm btn-outline-secondary' %>
               <%= link_to 'Delete', crypto_path(crypto), method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-sm btn-outline-danger' %>
             </div>
           </td>
