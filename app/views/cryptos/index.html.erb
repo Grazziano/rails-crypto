@@ -6,10 +6,12 @@
 
 <div id="cryptos">
   <% @cryptos.each do |crypto| %>
-    <%= render crypto %>
-    <p>
-      <%= link_to "Show this crypto", crypto %>
-    </p>
+    <% if crypto.user_id == current_user.id %>
+      <%= render crypto %>
+      <p>
+        <%= link_to "Show this crypto", crypto %>
+      </p>
+    <% end %>
   <% end %>
 </div>
 
