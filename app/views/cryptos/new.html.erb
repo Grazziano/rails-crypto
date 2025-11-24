@@ -1,0 +1,11 @@
+<% content_for :title, "New crypto" %>
+
+<h1>New crypto</h1>
+
+<%= render "form", crypto: @crypto %>
+
+<br>
+
+<div>
+  <%= link_to "Back to cryptos", cryptos_path %>
+</div>
