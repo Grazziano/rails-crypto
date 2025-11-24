@@ -1,6 +1,7 @@
 class CryptosController < ApplicationController
   before_action :set_crypto, only: %i[ show edit update destroy ]
   before_action :authenticate_user!
+  before_action :correct_user, only: %i[ show edit update destroy ]
 
   # GET /cryptos or /cryptos.json
   def index
@@ -59,13 +60,19 @@ class CryptosController < ApplicationController
   end
 
   private
-    # Use callbacks to share common setup or constraints between actions.
-    def set_crypto
-      @crypto = Crypto.find(params.expect(:id))
-    end
 
-    # Only allow a list of trusted parameters through.
-    def crypto_params
-      params.expect(crypto: [ :symbol, :user_id, :cost_per, :amount_owned ])
-    end
+  # Use callbacks to share common setup or constraints between actions.
+  def set_crypto
+    @crypto = Crypto.find(params.expect(:id))
+  end
+
+  # Only allow a list of trusted parameters through.
+  def crypto_params
+    params.expect(crypto: [:symbol, :user_id, :cost_per, :amount_owned])
+  end
+
+  def correct_user
+    @correct = current_user.cryptos.find_by(id: params[:id])
+    redirect_to cryptos_path, notice: "Not authorized to edit this entry" if @correct.nil?
+  end
 end
