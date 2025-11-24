@@ -13,7 +13,10 @@
   <table class="table table-striped table-hover">
     <thead>
     <tr>
+      <th>Name</th>
       <th>Symbol</th>
+      <th class="text-end">Price (USD)</th>
+      <th class="text-end">Rank</th>
       <th class="text-end">Cost per</th>
       <th class="text-end">Amount owned</th>
       <th class="text-end">Total cost</th>
@@ -24,15 +27,38 @@
     <% user_cryptos = Array(@cryptos).select { |c| current_user && c.user_id == current_user.id } %>
     <% if user_cryptos.empty? %>
       <tr>
-        <td colspan="5">You have no cryptos yet. <%= link_to 'Add one', new_crypto_path %></td>
+        <td colspan="8">You have no cryptos yet. <%= link_to 'Add one', new_crypto_path %></td>
       </tr>
     <% else %>
       <% user_cryptos.each do |crypto| %>
+        <% symbol = crypto.symbol.to_s.upcase %>
+        <% coin = Array(@lookup_crypto).find { |x| x.is_a?(Hash) && x['symbol'].to_s.upcase == symbol } %>
+        <% price = coin && (coin.dig('quote', 'USD', 'price') || coin['price_usd']) %>
+        <% rank = coin && (coin['cmc_rank'] || coin['rank']) %>
+
         <tr id="<%= dom_id crypto %>">
-          <td><%= crypto.symbol %></td>
-          <td class="text-end"><%= number_to_currency(crypto.cost_per || 0, unit: "$", precision: 6) %></td>
-          <td class="text-end"><%= number_with_precision(crypto.amount_owned || 0, precision: 6) %></td>
-          <td class="text-end"><%= number_to_currency((crypto.cost_per || 0) * (crypto.amount_owned || 0), unit: "$", precision: 2) %></td>
+          <td class="align-middle">
+            <% if coin %>
+              <div class="fw-bold"><%= coin['name'] %></div>
+              <div class="text-muted"><%= symbol %></div>
+            <% else %>
+              <div class="fw-bold"><%= symbol %></div>
+              <div class="text-muted">(no market data)</div>
+            <% end %>
+          </td>
+
+          <td class="align-middle"><%= symbol %></td>
+
+          <td class="text-end align-middle"><%= price.present? ? number_to_currency(price.to_f, unit: "$", precision: 6) : '—' %></td>
+
+          <td class="text-end align-middle"><%= rank || '—' %></td>
+
+          <td class="text-end align-middle"><%= number_to_currency(crypto.cost_per || 0, unit: "$", precision: 6) %></td>
+
+          <td class="text-end align-middle"><%= number_with_precision(crypto.amount_owned || 0, precision: 6) %></td>
+
+          <td class="text-end align-middle"><%= number_to_currency((crypto.cost_per || 0) * (crypto.amount_owned || 0), unit: "$", precision: 2) %></td>
+
           <td class="text-center">
             <div class="btn-group" role="group" aria-label="actions">
               <%= link_to 'Show', crypto_path(crypto), class: 'btn btn-sm btn-outline-primary' %>

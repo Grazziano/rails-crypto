@@ -6,6 +6,26 @@ class CryptosController < ApplicationController
   # GET /cryptos or /cryptos.json
   def index
     @cryptos = Crypto.all
+    require 'net/http'
+    require 'json'
+    @api_key = ENV['CMC_PRO_API_KEY']
+
+    if @api_key.nil?
+      raise "Configure a variável de ambiente CMC_PRO_API_KEY"
+    end
+
+    api_params = {
+      'CMC_PRO_API_KEY' => @api_key,
+      'start' => '1',
+      'limit' => '5000',
+      'convert' => 'USD'
+    }
+
+    @url = "https://pro-api.coinmarketcap.com/v1/cryptocurrency/listings/latest?#{URI.encode_www_form(api_params)}"
+    @uri = URI(@url)
+    @response = Net::HTTP.get(@uri)
+    parsed = JSON.parse(@response)
+    @lookup_crypto = parsed.is_a?(Hash) && parsed.key?('data') ? parsed['data'] : parsed
   end
 
   # GET /cryptos/1 or /cryptos/1.json
